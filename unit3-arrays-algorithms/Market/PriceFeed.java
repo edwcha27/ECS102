@@ -33,7 +33,7 @@ public class PriceFeed
 
     // Finnhub response: {"c":189.84,"d":1.2,"dp":0.63,...}
     // c (current price) is always the first value, so read only up to the first comma
-    public double fetchPrice() throws Exception
+    public String fetchPrice() throws Exception
     {
         String url = "https://finnhub.io/api/v1/quote?symbol=" + symbol + "&token=" + API_KEY;
         String data = readUrl(url);
@@ -46,7 +46,7 @@ public class PriceFeed
         {
             throw new Exception("No price for \"" + symbol + "\". Check the symbol.");
         }
-        return price;
+        return data;
     }
 
     private String readUrl(String address) throws Exception
@@ -64,5 +64,14 @@ public class PriceFeed
         String data = in.nextLine();   // the whole response is one line
         in.close();
         return data;
+    }
+
+    public static void main(String[] args){
+        PriceFeed priceFeed = new PriceFeed("AAPL");
+        try {
+            System.out.print(priceFeed.fetchPrice());
+        } catch (Exception e){
+            System.out.println(e.getMessage());
+        }
     }
 }
