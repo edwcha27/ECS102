@@ -1,6 +1,7 @@
 import java.net.HttpURLConnection;
 import java.net.URI;
 import java.net.URL;
+import java.util.Locale;
 import java.util.Scanner;
 
 /**
@@ -27,13 +28,31 @@ public class PriceFeed
     {
         this.symbol = symbol.toUpperCase();
         first = true;
+        // System.out.println("Key: " + API_KEY);
     }
 
-  
+    public String readLine() throws Exception
+    {
+        if (!first)
+        {
+            Thread.sleep(POLL_MS);
+        }
+
+        double price = fetchPrice();
+        double change = 0.0;
+        if (!first)
+        {
+            change = price - lastPrice;
+        }
+
+        first = false;
+        lastPrice = price;
+        return String.format(Locale.US, "%.2f %+.2f", price, change);
+    }
 
     // Finnhub response: {"c":189.84,"d":1.2,"dp":0.63,...}
     // c (current price) is always the first value, so read only up to the first comma
-    public String fetchPrice() throws Exception
+    public double fetchPrice() throws Exception
     {
         String url = "https://finnhub.io/api/v1/quote?symbol=" + symbol + "&token=" + API_KEY;
         String data = readUrl(url);
@@ -46,7 +65,7 @@ public class PriceFeed
         {
             throw new Exception("No price for \"" + symbol + "\". Check the symbol.");
         }
-        return data;
+        return price;
     }
 
     private String readUrl(String address) throws Exception
@@ -65,12 +84,11 @@ public class PriceFeed
         in.close();
         return data;
     }
-
     public static void main(String[] args){
         PriceFeed priceFeed = new PriceFeed("AAPL");
         try {
-            System.out.print(priceFeed.fetchPrice());
-        } catch (Exception e){
+            System.out.println(priceFeed.fetchPrice());
+        }catch(Exception e){
             System.out.println(e.getMessage());
         }
     }
